@@ -23,18 +23,26 @@ add_executable(${CMAKE_PROJECT_NAME})
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Src/main.c
     Src/adc.c
-    Src/esp8266.c
     Src/exti.c
+    Src/i2c.c
+    Src/led.c
     Src/syscalls.c
     Src/sysmem.c
     Src/systick.c
     Src/tim.c
-    Src/uart.c
+    Src/devices/mpu/mpu.c
+    Src/devices/mpu/mpu6050.c
+    Src/devices/wifi/esp8266.c
+    Src/devices/wifi/wifi.c
+    Src/internal/uart/uart.c
     Startup/startup_stm32f411retx.s
 )
 
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Inc
+    Src/devices/mpu
+    Src/devices/wifi
+    Src/internal/uart
     Drivers/CMSIS/Include
     Drivers/CMSIS/Device/ST/STM32F4xx/Include
 )

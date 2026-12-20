@@ -120,3 +120,35 @@ If nothing is found, try another USB cable (some are charge-only) or update the 
 ls /dev/tty.usbmodem*
 screen /dev/tty.usbmodem* 115200      # quit: Ctrl-A then K
 ```
+
+## MPU6050 (IMU)
+
+Driven over **I2C1** at 400 kHz (`Src/i2c.c`, `Src/mpu6050.c`). Wiring for a GY-521 module:
+
+| MPU6050 | NUCLEO-F411RE |
+|---------|---------------|
+| VCC | 3V3 (or 5V — the GY-521 has its own regulator) |
+| GND | GND |
+| SCL | PB8 (Arduino D15) |
+| SDA | PB9 (Arduino D14) |
+| AD0 | GND or unconnected → I2C address `0x68` |
+
+At boot the firmware prints `MPU6050 found (WHO_AM_I=0x68)`, then a line every 500 ms with accel in mg,
+gyro in 0.1 °/s and temperature in 0.01 °C (ranges: ±4 g, ±500 °/s, 44 Hz DLPF). Lying flat and still,
+expect about `0 0 1000` mg and gyro values close to zero.
+
+## ESP8266 Wi-Fi (Station + SoftAP)
+
+The ESP8266 runs in **mode 3** (`AT+CWMODE=3`): it joins your router *and* keeps its own network,
+with one TCP server on port 8080 reachable on both IPs.
+
+1. Copy `Inc/wifi_config.example.h` to `Inc/wifi_config.h` (git-ignored) and set your router's
+   SSID/password (2.4 GHz only) plus the SoftAP name/password (8+ chars).
+2. Build and flash, then press the blue **USER** button. The firmware sets mode 3, configures
+   the SoftAP, joins the router (up to 20 s) and prints both addresses, e.g.
+   `Listening on 192.168.4.1:8080 (via "QuadAP")` and `Listening on 192.168.1.57:8080 (via "YourHomeSSID")`.
+3. If the router join fails, the SoftAP still works; press the button again to retry.
+
+Settings use the `_CUR` AT variants (not saved to the module's flash), falling back to the plain
+commands on old AT firmware. If your router also uses `192.168.4.x`, define `WIFI_AP_IP` in
+`wifi_config.h` to move the SoftAP to another subnet.

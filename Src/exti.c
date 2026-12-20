@@ -1,5 +1,8 @@
+#include <stdio.h>
 #include "stm32f411xe.h"
 #include "exti.h"
+#include "led.h"
+#include "wifi.h"
 
 
 #define GPIOCEN		    (1U<<2)
@@ -39,3 +42,17 @@ void pc13_exti_init(void)
 
 }
 
+
+/*User button (PC13): toggle the LED and ask the main loop to (re)run Wi-Fi setup*/
+void EXTI15_10_IRQHandler(void)
+{
+	if ((EXTI->PR & LINE13) != 0)
+	{
+		/*Clear PR flag*/
+		EXTI->PR |= LINE13;
+
+		printf("BTN Pressed...\n\r");
+		led_toggle();
+		wifi_request_setup();
+	}
+}
